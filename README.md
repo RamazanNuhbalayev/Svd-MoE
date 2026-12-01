@@ -67,35 +67,36 @@ that candidate with peer outputs before PoVI aggregation.
 
 ```mermaid
 sequenceDiagram
+    sequenceDiagram
     autonumber
-    participant Client as Client edge
-    participant Tunnel as localtunnel ingress
-    participant Router as Router · Colab 1 · T4
-    participant Policy as LinUCB / SAC
-    participant Expert as Selected expert · Colab 2–5 · T4
-    participant Validator as PoVI validator
-    participant Peers as Peer experts
+    actor Client as Client Edge
+    participant Tunnel as Localtunnel Ingress
+    participant Router as Router Colab T4
+    participant Policy as Policy Engine
+    participant Expert as Selected Expert Colab T4
+    participant Validator as PoVI Validator
+    participant Peers as Peer Experts
 
-    Client->>Client: Read pump telemetry: load cell, position, SPM, torque
-    Client->>Client: Encapsulate key with NIST ML-KEM (Kyber); encrypt supported fields with FHE
-    Client->>Tunnel: Send encrypted request over WebSocket / WebTransport
-    Tunnel->>Router: Forward request through localtunnel
-    Router->>Router: FHE Blind Router inspects only supported encrypted routing data
-    Router->>Policy: Provide eligible expert metadata and routing context
-    Policy->>Policy: Apply LinUCB / SAC policy and select primary expert
-    Policy->>Expert: Dispatch request to selected domain expert
-    Expert->>Expert: Run base LLM with the fetched domain LoRA adapter
-    Expert->>Validator: Return candidate output and evaluation metadata
+    Client->>Client: Read pump telemetry load cell position SPM torque
+    Client->>Client: Encapsulate key via ML-KEM Kyber and FHE encrypt fields
+    Client->>Tunnel: Send encrypted payload via WebSocket or WebTransport
+    Tunnel->>Router: Forward request stream through localtunnel
+    Router->>Router: Inspect encrypted routing metadata via Blind Router
+    Router->>Policy: Forward eligible expert metadata and routing state
+    Policy->>Policy: Compute LinUCB and SAC optimal expert selection
+    Policy->>Expert: Dispatch execution task to target domain expert
+    Expert->>Expert: Execute base LLM with domain LoRA adapter
+    Expert->>Validator: Return candidate response and inference metadata
     Validator->>Peers: Request peer predictions for cross-node validation
-    Peers->>Validator: Return peer outputs and perplexity measurements
-    Validator->>Validator: Compute perplexity and output discrepancy scores
-    Validator->>Validator: Produce verification proof and peer-prediction score
-    Validator->>Router: Submit verified candidate and proof
-    Router->>Router: PoVI consensus aggregation
-    Router->>Router: Sign response with Dilithium
-    Router->>Tunnel: Return signed, client-encrypted response
-    Tunnel->>Client: Forward response through localtunnel
-    Client->>Client: Verify Dilithium signature and decrypt response at the edge
+    Peers->>Validator: Return peer evaluation and perplexity scores
+    Validator->>Validator: Calculate perplexity gap and cross-check scores
+    Validator->>Validator: Generate STARK proof and consensus score
+    Validator->>Router: Submit verified result and validation proof
+    Router->>Router: Aggregate PoVI consensus and state updates
+    Router->>Router: Sign final payload using Dilithium signature
+    Router->>Tunnel: Return signed client-encrypted payload
+    Tunnel->>Client: Forward signed stream through localtunnel
+    Client->>Client: Verify Dilithium signature and decrypt at edge
 ```
 
 FHE routing and expert inference require compatible implementations and key
