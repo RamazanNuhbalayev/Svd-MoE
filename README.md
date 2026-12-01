@@ -66,7 +66,6 @@ that candidate with peer outputs before PoVI aggregation.
 ## Request sequence and data flow
 
 ```mermaid
-sequenceDiagram
     sequenceDiagram
     autonumber
     actor Client as Client Edge
